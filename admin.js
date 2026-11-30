@@ -6,6 +6,8 @@
   "use strict";
   const cfg = window.APP_CONFIG;
   let sb = null;
+  // Voltou pelo link de recuperação do email? (o hash traz "type=recovery")
+  const RECOVERY = /type=recovery/.test(window.location.hash);
 
   const $ = (id) => document.getElementById(id);
   const loginView = $("login-view");
@@ -28,8 +30,18 @@
       return;
     }
     sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    // Recuperação de palavra-passe: ao voltar pelo link do email, mostrar o formulário de nova pass
+    sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") showReset(); });
     const { data } = await sb.auth.getSession();
+    if (RECOVERY) { showReset(); return; }
     if (data && data.session) showApp(); else showLogin();
+  }
+
+  function showReset() {
+    loginView.hidden = false; appView.hidden = true;
+    loginForm.hidden = true;
+    const fl = $("forgot-link"); if (fl) fl.hidden = true;
+    $("reset-form").hidden = false;
   }
 
   function fillCategories() {
@@ -53,6 +65,36 @@
   });
 
   $("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
+
+  // -- Esqueci a palavra-passe (envia email de recuperação) ------------
+  const forgotLink = $("forgot-link");
+  if (forgotLink) forgotLink.addEventListener("click", async () => {
+    if (!sb) return;
+    const email = $("login-email").value.trim();
+    if (!email) { loginErr.className = "admin-msg is-err"; loginErr.textContent = I18N.t("admin.forgotNoEmail"); $("login-email").focus(); return; }
+    const redirectTo = window.location.href.split("#")[0];
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) { loginErr.className = "admin-msg is-err"; loginErr.textContent = I18N.t("admin.forgotErr"); return; }
+    loginErr.className = "admin-msg is-ok"; loginErr.textContent = I18N.t("admin.forgotSent");
+  });
+
+  // -- Definir nova palavra-passe (depois de voltar pelo email) --------
+  const resetForm = $("reset-form");
+  if (resetForm) resetForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const resetMsg = $("reset-msg");
+    const password = $("reset-pass").value;
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) { resetMsg.className = "admin-msg is-err"; resetMsg.textContent = I18N.t("admin.resetErr"); return; }
+    resetMsg.className = "admin-msg is-ok"; resetMsg.textContent = I18N.t("admin.resetOk");
+    try { history.replaceState(null, "", window.location.pathname); } catch (_) {}
+    setTimeout(() => {
+      resetForm.hidden = true;
+      loginForm.hidden = false;
+      if (forgotLink) forgotLink.hidden = false;
+      loginErr.textContent = "";
+    }, 1800);
+  });
 
   // -- Listar / renderizar --------------------------------------------
   async function loadProducts() {

@@ -48,6 +48,18 @@
         <p id="login-err" class="admin-msg is-err"></p>
         <button type="submit" class="btn btn-primary btn-lg" style="width:100%" data-i18n="admin.loginBtn">Entrar</button>
       </form>
+      <button type="button" id="forgot-link" class="link-btn" data-i18n="admin.forgot">Esqueci a palavra-passe</button>
+
+      <!-- Formulário de nova palavra-passe (aparece ao voltar pelo link do email) -->
+      <form id="reset-form" hidden>
+        <h2 style="margin-bottom:14px" data-i18n="admin.resetTitle">Definir nova palavra-passe</h2>
+        <label class="field">
+          <span data-i18n="admin.newPass">Nova palavra-passe</span>
+          <input type="password" id="reset-pass" autocomplete="new-password" minlength="6" required />
+        </label>
+        <p id="reset-msg" class="admin-msg"></p>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%" data-i18n="admin.resetBtn">Guardar nova palavra-passe</button>
+      </form>
     </section>
 
     <!-- APP (depois de entrar) -->

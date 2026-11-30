@@ -497,6 +497,11 @@ body { padding-bottom: 58px; }
 /* Botão Sair — azul-marinho cheio, sempre visível no fundo claro do admin */
 .btn-logout { background: var(--navy); color: #fff; border-color: var(--navy); }
 .btn-logout:hover { background: var(--navy-deep); }
+/* Link de texto "Esqueci a palavra-passe" */
+.link-btn { display: block; margin: 14px auto 0; background: none; border: 0; padding: 6px; cursor: pointer;
+  color: var(--blue); font-family: var(--font-body); font-size: .92rem; text-decoration: underline; }
+.link-btn:hover { color: var(--navy); }
+.link-btn[hidden] { display: none; }   /* o atributo hidden tem de prevalecer sobre o display:block */
 
 /* ===============================================================
    FOLGA EM TELEMÓVEIS ESTREITOS (evita "zoom"/conteúdo no limite)
