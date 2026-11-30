@@ -102,3 +102,21 @@ create policy "fotos_delete_auth"
 - **Marcar vendido** esconde o produto da loja; **Eliminar** apaga-o de vez (e à foto).
 - Tudo isto é **gratuito** no plano free do Supabase (mais que suficiente).
 - As categorias da loja mudam-se no `config.js` (lista `CATEGORIES`).
+
+---
+
+## Recuperar a palavra-passe (botão "Esqueci a palavra-passe")
+
+A página `admin.html` tem um link **"Esqueci a palavra-passe"**: escreve-se o email, o
+Supabase envia um email de recuperação e, ao clicar no link do email, abre um formulário
+para definir uma nova palavra-passe.
+
+**Para funcionar, configurar uma vez no Supabase** (Authentication → **URL Configuration**):
+- **Site URL:** `https://rft2yqm2km-blip.github.io/estofkar-dom-elias/`
+- **Redirect URLs** (adicionar): `https://rft2yqm2km-blip.github.io/estofkar-dom-elias/admin.html`
+
+Sem isto, o link do email não regressa à página de gestão. O envio de emails usa o serviço
+gratuito do Supabase (com limites de alguns emails por hora — suficiente para o dono).
+
+> Em alternativa (sem email), o dono pode sempre definir uma nova palavra-passe diretamente em
+> Authentication → Users → (utilizador) → **Update password**.
